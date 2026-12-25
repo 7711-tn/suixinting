@@ -1,5 +1,7 @@
 package com.suixinting.app.ui
 
+import android.graphics.drawable.AdaptiveIconDrawable
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -35,17 +37,26 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.BitmapPainter
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.drawable.toBitmap
+import androidx.core.content.res.ResourcesCompat
 import coil3.compose.AsyncImage
+import com.suixinting.app.R
 import com.suixinting.app.data.Source
 import com.suixinting.app.data.Track
 import com.suixinting.app.player.PlayerUiState
@@ -55,6 +66,26 @@ import java.util.Locale
 fun fmtTime(ms: Long): String {
     val s = (ms / 1000).coerceAtLeast(0)
     return String.format(Locale.US, "%d:%02d", s / 60, s % 60)
+}
+
+/**
+ * App 图标（用于抽屉头部）。
+ *
+ * 坑：Compose 的 painterResource() 只认 VectorDrawable / 位图；
+ * API 26+ 时 R.mipmap.ic_launcher 会解析成 <adaptive-icon> XML，直接抛
+ * "Only VectorDrawables and rasterized asset types are supported" → 启动就闪退。
+ * 所以这里先用 ResourcesCompat 拿到 Drawable，自适应图标自己栅格化。
+ */
+@Composable
+fun appIconPainter(): Painter {
+    val ctx = LocalContext.current
+    val adaptive = remember {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val d = ResourcesCompat.getDrawable(ctx.resources, R.mipmap.ic_launcher, ctx.theme)
+            if (d is AdaptiveIconDrawable) BitmapPainter(d.toBitmap(216, 216).asImageBitmap()) else null
+        } else null
+    }
+    return adaptive ?: painterResource(R.mipmap.ic_launcher)
 }
 
 /** 封面：没图时显示占位音符 */

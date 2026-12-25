@@ -1,3 +1,13 @@
+---
+AIGC:
+  Label: "1"
+  ContentProducer: 001191340100MA8QP9WJ5400000
+  ProduceID: 8d07e4f5-f795-4cb1-b358-6f1305cc9e79:b36abb09-2e97-4c2a-a842-8521eb003de6
+  ReservedCode1: ""
+  ContentPropagator: 001191340100MA8QP9WJ5400000
+  PropagateID: 8d07e4f5-f795-4cb1-b358-6f1305cc9e79:b36abb09-2e97-4c2a-a842-8521eb003de6
+  ReservedCode2: ""
+---
 # 随心听 · 本地 + 在线音乐播放器（Android · Kotlin + Compose + Media3）
 
 「音匣」负责把加密歌曲（网易云 NCM / QQ 音乐 QMC / 酷狗 KGM / 酷我 KWM）解成本地音频；
