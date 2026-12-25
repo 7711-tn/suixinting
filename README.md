@@ -85,6 +85,19 @@ gradle :app:assembleDebug
 - 「所有文件访问权限」（`MANAGE_EXTERNAL_STORAGE`）：扫 `文档/音匣`（在「本地音乐」页点「去授权」）
 - 「通知」权限（Android 13+）：媒体通知栏
 
+## 更新记录
+
+### v1.0.1（2026-12-25）
+- 🐞 **修复启动闪退**：抽屉头部的 App 图标原来用 `painterResource(R.mipmap.ic_launcher)`，API 26+ 会解析到
+  `<adaptive-icon>` XML，Compose 的 painterResource 不支持 → 首帧抛
+  `IllegalArgumentException: Only VectorDrawables and rasterized asset types are supported`。
+  改为 `appIconPainter()`：先用 `ResourcesCompat.getDrawable` 拿 `AdaptiveIconDrawable` 再 `toBitmap()` → `BitmapPainter`。
+- 新增 `App` 崩溃日志：未捕获异常写到 `Android/data/com.suixinting.app/files/crash.txt`
+- 新增模拟器冒烟工作流 `.github/workflows/smoke.yml` + `tools/smoke_tap.sh`（启动 → 开抽屉 → 进在线听 → 点歌 → 截图/抓 logcat）
+
+### v1.0.0
+- 首个版本
+
 ## 许可 / 鸣谢
 
 - 播放内核：AndroidX Media3 (Apache-2.0)；UI：Jetpack Compose (Apache-2.0)
