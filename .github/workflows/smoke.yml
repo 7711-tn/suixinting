@@ -60,15 +60,13 @@ jobs:
             sleep 6
             adb exec-out screencap -p > 01-home.png
 
-            tap_desc() { bash tools/smoke_tap.sh "$1"; }
-
-            tap_desc "菜单"
+            bash tools/smoke_tap.sh "菜单"
             sleep 3
             adb exec-out screencap -p > 02-drawer.png
             adb shell uiautomator dump /sdcard/ui2.xml >/dev/null 2>&1
             adb pull /sdcard/ui2.xml drawer.xml >/dev/null 2>&1
 
-            tap_desc "在线听"
+            bash tools/smoke_tap.sh "在线听"
             sleep 10
             adb exec-out screencap -p > 03-online.png
             adb shell uiautomator dump /sdcard/ui3.xml >/dev/null 2>&1
