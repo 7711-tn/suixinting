@@ -7,6 +7,8 @@ local.properties
 *.aab
 *.jks
 *.keystore
+# 例外：随心听的固定签名密钥（个人自用 App，故意随仓库保存，保证每次构建签名一致）
+!keystore/suixinting.p12
 .idea/
 .DS_Store
 Thumbs.db

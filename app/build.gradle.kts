@@ -12,13 +12,30 @@ android {
         applicationId = "com.suixinting.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
+    }
+
+    // 固定签名密钥（仓库里的 keystore/suixinting.p12）：
+    // GitHub Actions 每次跑都会重新生成一把 debug.keystore，导致不同次的 APK 签名不一样 → 升级时报「签名不同」。
+    // 固定一把以后：任何一次构建的 APK 签名都一致，可以直接覆盖升级。
+    signingConfigs {
+        create("stable") {
+            storeFile = rootProject.file("keystore/suixinting.p12")
+            storeType = "PKCS12"
+            storePassword = "suixinting123"
+            keyAlias = "suixinting"
+            keyPassword = "suixinting123"
+        }
     }
 
     buildTypes {
-        release {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("stable")
+        }
+        getByName("release") {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("stable")
         }
     }
 

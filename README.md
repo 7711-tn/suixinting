@@ -87,6 +87,14 @@ gradle :app:assembleDebug
 
 ## 更新记录
 
+### v1.0.2（2026-12-25）
+- 🔑 **固定签名密钥**：之前 GitHub Actions 每次跑都重新生成一把临时 `debug.keystore`，导致每次构建的 APK 签名不同，
+  升级时报「安装失败(-7) 与已安装应用签名不同」。现在仓库里放了一把固定密钥 `keystore/suixinting.p12`
+  （storeType=PKCS12，别名 `suixinting`，口令 `suixinting123`，自用无所谓公开），
+  `app/build.gradle.kts` 的 `signingConfigs.stable` 用它签 debug / release，以后任何一次构建签名都一致，可直接覆盖升级。
+- 注：安装 v1.0.2（或以后的版本）前，请先把之前的 1.0.0 / 1.0.1 卸掉（那两次用的是临时签名）；以后就不用再卸了。
+- 构建时会在日志里打印 `apksigner verify --print-certs` 的证书指纹，方便核对。
+
 ### v1.0.1（2026-12-25）
 - 🐞 **修复启动闪退**：抽屉头部的 App 图标原来用 `painterResource(R.mipmap.ic_launcher)`，API 26+ 会解析到
   `<adaptive-icon>` XML，Compose 的 painterResource 不支持 → 首帧抛
