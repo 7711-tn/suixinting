@@ -53,17 +53,31 @@ jobs:
           script: |
             set +e
             adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell pm grant com.suixinting.app android.permission.POST_NOTIFICATIONS
+            adb shell pm grant com.suixinting.app android.permission.READ_MEDIA_AUDIO
             adb logcat -c
             adb shell am start -W -n com.suixinting.app/.MainActivity
-            sleep 12
+            sleep 6
+            adb exec-out screencap -p > 01-home.png
+
+            tap_desc() { bash tools/smoke_tap.sh "$1"; }
+
+            tap_desc "菜单"
+            sleep 3
+            adb exec-out screencap -p > 02-drawer.png
+            adb shell uiautomator dump /sdcard/ui2.xml >/dev/null 2>&1
+            adb pull /sdcard/ui2.xml drawer.xml >/dev/null 2>&1
+
+            tap_desc "在线听"
+            sleep 10
+            adb exec-out screencap -p > 03-online.png
+            adb shell uiautomator dump /sdcard/ui3.xml >/dev/null 2>&1
+            adb pull /sdcard/ui3.xml online.xml >/dev/null 2>&1
+
             adb logcat -d -b crash > crash.txt
-            adb logcat -d | grep -E "AndroidRuntime|FATAL EXCEPTION|suixinting" | tail -150 > runtime.txt
+            adb logcat -d | grep -E "AndroidRuntime|FATAL EXCEPTION" | tail -80 > runtime.txt
             adb shell dumpsys activity activities | grep -E "ResumedActivity|mResumedActivity" > resumed.txt
-            adb exec-out screencap -p > screen.png
-            adb shell uiautomator dump /sdcard/ui.xml
-            adb pull /sdcard/ui.xml ui.xml
             echo "--- crash.txt ---"; cat crash.txt
-            echo "--- runtime.txt ---"; cat runtime.txt
             echo "--- resumed ---"; cat resumed.txt
             true
 
@@ -76,5 +90,8 @@ jobs:
             crash.txt
             runtime.txt
             resumed.txt
-            screen.png
-            ui.xml
+            01-home.png
+            02-drawer.png
+            03-online.png
+            drawer.xml
+            online.xml
