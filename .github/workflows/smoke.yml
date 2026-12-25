@@ -72,6 +72,12 @@ jobs:
             adb shell uiautomator dump /sdcard/ui3.xml >/dev/null 2>&1
             adb pull /sdcard/ui3.xml online.xml >/dev/null 2>&1
 
+            bash tools/smoke_tap.sh "两 难"
+            sleep 9
+            adb exec-out screencap -p > 04-player.png
+            adb shell uiautomator dump /sdcard/ui4.xml >/dev/null 2>&1
+            adb pull /sdcard/ui4.xml player.xml >/dev/null 2>&1
+
             adb logcat -d -b crash > crash.txt
             adb logcat -d | grep -E "AndroidRuntime|FATAL EXCEPTION" | tail -80 > runtime.txt
             adb shell dumpsys activity activities | grep -E "ResumedActivity|mResumedActivity" > resumed.txt
@@ -91,5 +97,7 @@ jobs:
             01-home.png
             02-drawer.png
             03-online.png
+            04-player.png
+            player.xml
             drawer.xml
             online.xml
